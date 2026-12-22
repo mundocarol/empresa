@@ -111,12 +111,12 @@
     <!-- Cestas e Presentes -->
     <div class="card">
       <div class="titulo">Cestas e Presentes</div>
-      <button class="btn-copiar" onclick="copiarLink(this, 'https://api.whatsapp.com/send?phone=5531983000897')">
-        Copiar Link
+      <button class="btn-copiar" onclick="copiarContato(this, 'cestas')">
+        Copiar Contato
       </button>
       <div class="enviar-box">
         <input type="tel" id="tel1" placeholder="WhatsApp c/ DDD (ex: 31999998888)">
-        <button class="btn-enviar" onclick="enviarWhatsApp('tel1', 'Cestas e Presentes', 'https://api.whatsapp.com/send?phone=5531983000897', 'https://www.mundocarol.com.br')">
+        <button class="btn-enviar" onclick="enviarWhatsApp('tel1', 'cestas')">
           Enviar
         </button>
       </div>
@@ -125,12 +125,12 @@
     <!-- MC Embalagens -->
     <div class="card">
       <div class="titulo">MC Embalagens</div>
-      <button class="btn-copiar" onclick="copiarLink(this, 'https://api.whatsapp.com/send?phone=5531984834383')">
-        Copiar Link
+      <button class="btn-copiar" onclick="copiarContato(this, 'mc')">
+        Copiar Contato
       </button>
       <div class="enviar-box">
         <input type="tel" id="tel2" placeholder="WhatsApp c/ DDD (ex: 31999998888)">
-        <button class="btn-enviar" onclick="enviarWhatsApp('tel2', 'MC Embalagens', 'https://api.whatsapp.com/send?phone=5531984834383', 'https://www.mcembalagens.com.br')">
+        <button class="btn-enviar" onclick="enviarWhatsApp('tel2', 'mc')">
           Enviar
         </button>
       </div>
@@ -139,12 +139,12 @@
     <!-- Papelaria Mundo Carol -->
     <div class="card">
       <div class="titulo">Papelaria Mundo Carol</div>
-      <button class="btn-copiar" onclick="copiarLink(this, 'https://api.whatsapp.com/send?phone=5531984401700')">
-        Copiar Link
+      <button class="btn-copiar" onclick="copiarContato(this, 'papelaria')">
+        Copiar Contato
       </button>
       <div class="enviar-box">
         <input type="tel" id="tel3" placeholder="WhatsApp c/ DDD (ex: 31999998888)">
-        <button class="btn-enviar" onclick="enviarWhatsApp('tel3', 'Papelaria e Gráfica Mundo Carol', 'https://api.whatsapp.com/send?phone=5531984401700', 'https://www.mundocriativobh.com.br')">
+        <button class="btn-enviar" onclick="enviarWhatsApp('tel3', 'papelaria')">
           Enviar
         </button>
       </div>
@@ -153,18 +153,44 @@
   </div>
 
   <script>
-    function copiarLink(botao, link) {
+    const lojas = {
+      cestas:
+        "Olá! Segue o contato da nossa loja *Cestas e Presentes* 🎁\n\n" +
+        "Clique no link abaixo para falar com nossos atendentes pelo WhatsApp:\n" +
+        "https://api.whatsapp.com/send?phone=5531983000897\n\n" +
+        "Conheça também o nosso site:\n" +
+        "https://www.mundocarol.com.br",
+
+      mc:
+        "Olá! Segue o contato da nossa loja de embalagens *MC Embalagens* 📦\n\n" +
+        "Clique no link abaixo para falar com nossos atendentes pelo WhatsApp:\n" +
+        "https://api.whatsapp.com/send?phone=5531984834383\n\n" +
+        "Conheça também o nosso site:\n" +
+        "https://www.mcembalagens.com.br",
+
+      papelaria:
+        "Olá! Segue o contato da nossa loja *Papelaria e Gráfica Mundo Carol* ✏️\n\n" +
+        "Clique no link abaixo para falar com nossos atendentes pelo WhatsApp:\n" +
+        "https://api.whatsapp.com/send?phone=5531984401700\n\n" +
+        "Conheça também o nosso site:\n" +
+        "https://www.mundocriativobh.com.br"
+    };
+
+    function copiarContato(botao, chaveLoja) {
+      const mensagem = lojas[chaveLoja];
+
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(link).then(() => mostrarCopiado(botao))
-          .catch(() => copiarFallback(botao, link));
+        navigator.clipboard.writeText(mensagem)
+          .then(() => mostrarCopiado(botao))
+          .catch(() => copiarFallback(botao, mensagem));
       } else {
-        copiarFallback(botao, link);
+        copiarFallback(botao, mensagem);
       }
     }
 
-    function copiarFallback(botao, link) {
+    function copiarFallback(botao, texto) {
       const temp = document.createElement("textarea");
-      temp.value = link;
+      temp.value = texto;
       temp.style.position = "fixed";
       temp.style.opacity = "0";
       document.body.appendChild(temp);
@@ -174,14 +200,14 @@
         document.execCommand("copy");
         mostrarCopiado(botao);
       } catch (err) {
-        alert("Não foi possível copiar automaticamente: " + link);
+        alert("Não foi possível copiar automaticamente.");
       }
       document.body.removeChild(temp);
     }
 
     function mostrarCopiado(botao) {
-      const textoOriginal = "Copiar Link";
-      botao.textContent = "✓ Link Copiado!";
+      const textoOriginal = "Copiar Contato";
+      botao.textContent = "✓ Contato Copiado!";
       botao.classList.add("copiado");
       setTimeout(() => {
         botao.textContent = textoOriginal;
@@ -189,7 +215,7 @@
       }, 1800);
     }
 
-    function enviarWhatsApp(inputId, nomeLoja, linkWhatsApp, linkSite) {
+    function enviarWhatsApp(inputId, chaveLoja) {
       const input = document.getElementById(inputId);
       let numero = input.value.replace(/\D/g, "");
 
@@ -207,7 +233,7 @@
         numero = "55" + numero;
       }
 
-      const mensagem = `*${nomeLoja}*\nWhatsApp: ${linkWhatsApp}\nSite: ${linkSite}`;
+      const mensagem = lojas[chaveLoja];
       const url = `https://api.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(mensagem)}`;
 
       window.open(url, "_blank");
